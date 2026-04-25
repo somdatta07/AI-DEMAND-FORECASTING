@@ -1,0 +1,52 @@
+import streamlit as st
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import LinearRegression
+import matplotlib.pyplot as plt
+
+st.title("AI Demand Forecasting")
+
+# Step 1: Upload dataset
+st.subheader("Upload your CSV dataset")
+uploaded_file = st.file_uploader("Choose a CSV file", type="csv")
+
+if uploaded_file:
+    data = pd.read_csv(uploaded_file)
+    st.write("Dataset Preview:")
+    st.dataframe(data.head())
+
+    # Step 2: Select features and target
+    st.subheader("Select Features and Target")
+    features = st.multiselect("Features (X)", data.columns.tolist())
+    target = st.selectbox("Target (y)", data.columns.tolist())
+
+    if features and target:
+        X = data[features]
+        y = data[target]
+
+        # Step 3: Train simple Linear Regression
+        model = LinearRegression()
+        model.fit(X, y)
+
+        st.success("Model trained successfully!")
+
+        # Step 4: Forecast
+        st.subheader("Forecast")
+        st.write("Enter values for prediction:")
+        input_data = []
+        for f in features:
+            val = st.number_input(f"Value for {f}", value=0)
+            input_data.append(val)
+        
+        if st.button("Predict"):
+            prediction = model.predict([input_data])
+            st.write(f"Predicted {target}: {prediction[0]}")
+
+        # Step 5: Plot
+        st.subheader("Plot Actual vs Predicted")
+        y_pred = model.predict(X)
+        plt.figure(figsize=(8,4))
+        plt.plot(y.values, label="Actual")
+        plt.plot(y_pred, label="Predicted")
+        plt.legend()
+        st.pyplot(plt)
